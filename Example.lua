@@ -1,4 +1,4 @@
-﻿--[=[
+--[=[
     GrossHubUI - Example
     Teste: RightShift fecha/abre o menu.
 ]=]
@@ -73,7 +73,7 @@ Settings:CreateButton({
     Callback = function()
         Library:Notify({
             Title = "Teste",
-            Content = "NotificaÃ§Ã£o no canto superior esquerdo.",
+            Content = "Notificação no canto superior esquerdo.",
             Duration = 4,
         })
     end,
@@ -84,7 +84,7 @@ Settings:CreateButton({
     Callback = function()
         local ok, message = Window:SaveConfig("default")
         Library:Notify({
-            Title = ok and "ConfiguraÃ§Ã£o salva" or "Erro ao salvar",
+            Title = ok and "Configuração salva" or "Erro ao salvar",
             Content = tostring(message or "default"),
             Duration = 3,
         })
@@ -96,7 +96,7 @@ Settings:CreateButton({
     Callback = function()
         local ok, message = Window:LoadConfig("default")
         Library:Notify({
-            Title = ok and "ConfiguraÃ§Ã£o carregada" or "Erro ao carregar",
+            Title = ok and "Configuração carregada" or "Erro ao carregar",
             Content = tostring(message or "default"),
             Duration = 3,
         })
@@ -112,4 +112,3 @@ Library:Notify({
     Content = "Pressione RightShift para abrir ou fechar o menu.",
     Duration = 5,
 })
-
