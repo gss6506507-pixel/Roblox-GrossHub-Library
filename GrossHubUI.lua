@@ -399,6 +399,7 @@ function api:CreateLabel(text)
 			FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 			Size = UDim2.new(1, bcfg.Description and -38 or 0, 1, 0), Position = bcfg.Description and UDim2.fromOffset(28, 0) or UDim2.fromOffset(0, 0), Parent = btnEl,
 		})
+		addInfoButton(btnEl, bcfg.Description, bcfg.Name)
 		btnEl.MouseEnter:Connect(function() tween(btnEl, TI, { BackgroundColor3 = Theme.ElementHover }) end)
 		btnEl.MouseLeave:Connect(function() tween(btnEl, TI, { BackgroundColor3 = Theme.Element }) end)
 		btnEl.Activated:Connect(function()
@@ -446,6 +447,7 @@ function api:CreateLabel(text)
 				TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
 				Position = tocfg.Description and UDim2.new(0, 36, 0.5, 0) or UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(1, tocfg.Description and -180 or -154, 1, 0), Parent = btnEl,
 			})
+			addInfoButton(row, tocfg.Description, tocfg.Name)
 			local track = create("Frame", {
 				BackgroundColor3 = state and Theme.Accent or Theme.Off,
 				AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
