@@ -318,12 +318,19 @@ local function attachElements(api, page)
 	
 local function addInfoButton(row, description, title)
 if type(description) ~= "string" or description == "" then return nil end
-local info = create("ImageButton", { Name = "InfoButton", Image = "rbxassetid://131271826879872", BackgroundTransparency = 1, ImageColor3 = Theme.SubText, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(18, 18), AutoButtonColor = false, ZIndex = 6, Parent = row })
+local info = create("ImageButton", { Name = "InfoButton", Image = "", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(18, 18), AutoButtonColor = false, ZIndex = 6, Parent = row })
+local infoCircle = create("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(16, 16), ZIndex = 7, Parent = info })
+corner(infoCircle, 8)
+local infoStroke = stroke(infoCircle, Theme.SubText, 0, 2.5)
+local infoDot = create("Frame", { BackgroundColor3 = Theme.SubText, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 3), Size = UDim2.fromOffset(3, 3), BorderSizePixel = 0, ZIndex = 8, Parent = infoCircle })
+corner(infoDot, 2)
+local infoBar = create("Frame", { BackgroundColor3 = Theme.SubText, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 7), Size = UDim2.fromOffset(3, 7), BorderSizePixel = 0, ZIndex = 8, Parent = infoCircle })
+corner(infoBar, 2)
 local popup
-info.MouseEnter:Connect(function() tween(info, TI, { ImageColor3 = Theme.Accent }) end)
-info.MouseLeave:Connect(function() if not popup then tween(info, TI, { ImageColor3 = Theme.SubText }) end end)
+info.MouseEnter:Connect(function() tween(infoStroke, TI, { Color = Theme.Accent }); tween(infoDot, TI, { BackgroundColor3 = Theme.Accent }); tween(infoBar, TI, { BackgroundColor3 = Theme.Accent }) end)
+info.MouseLeave:Connect(function() if not popup then tween(infoStroke, TI, { Color = Theme.SubText }); tween(infoDot, TI, { BackgroundColor3 = Theme.SubText }); tween(infoBar, TI, { BackgroundColor3 = Theme.SubText }) end end)
 info.Activated:Connect(function()
-if popup then popup:Destroy(); popup = nil; tween(info, TI, { ImageColor3 = Theme.SubText }); return end
+if popup then popup:Destroy(); popup = nil; tween(infoStroke, TI, { Color = Theme.SubText }); tween(infoDot, TI, { BackgroundColor3 = Theme.SubText }); tween(infoBar, TI, { BackgroundColor3 = Theme.SubText }); return end
 local width = 250
 popup = create("Frame", { Name = "InfoPopup", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.03, Size = UDim2.fromOffset(width, 0), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 100, Parent = ScreenGui })
 corner(popup, 8); stroke(popup, Theme.Stroke, 0.25)
@@ -339,7 +346,7 @@ if x + width > ScreenGui.AbsoluteSize.X then x = math.max(8, pos.X - width - 8) 
 local y = math.clamp(pos.Y, 8, math.max(8, ScreenGui.AbsoluteSize.Y - 120))
 popup.Position = UDim2.fromOffset(x, y)
 end)
-tween(info, TI, { ImageColor3 = Theme.Accent })
+tween(infoStroke, TI, { Color = Theme.Accent }); tween(infoDot, TI, { BackgroundColor3 = Theme.Accent }); tween(infoBar, TI, { BackgroundColor3 = Theme.Accent })
 end)
 row.AncestryChanged:Connect(function(_, parent) if not parent and popup then popup:Destroy() end end)
 return info
