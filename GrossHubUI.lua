@@ -919,7 +919,7 @@ function Library:CreateWindow(cfg)
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		Size = UDim2.fromOffset(532, 410),
 		BackgroundColor3 = Theme.Background,
-		BackgroundTransparency = 0.05,
+		BackgroundTransparency = cfg.BackgroundTransparency or 0.15,
 		BorderSizePixel = 0,
 		Parent = ScreenGui,
 	})
@@ -955,6 +955,14 @@ function Library:CreateWindow(cfg)
 	makeDraggable(ToggleBtn, ToggleBtn)
 
 	local isOpen = true
+	local toggleKey = cfg.ToggleKey or Enum.KeyCode.RightShift
+	if type(toggleKey) == "string" then
+		local ok, parsed = pcall(function()
+			return Enum.KeyCode[toggleKey]
+		end)
+		if ok and parsed then toggleKey = parsed end
+	end
+
 	local function toggleHub()
 		isOpen = not isOpen
 		BG.Visible = isOpen
@@ -963,7 +971,11 @@ function Library:CreateWindow(cfg)
 	end
 
 	ToggleBtn.Activated:Connect(toggleHub)
-	UserInputService.InputBegan:Connect(function(input,processed) if not processed and input.UserInputType==Enum.UserInputType.Keyboard and input.KeyCode==toggleKey then toggleHub() end end)
+	UserInputService.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == toggleKey then
+			toggleHub()
+		end
+	end)
 
 	-- Top bar
 	local TopBar = create("Frame", {
