@@ -3,7 +3,7 @@
     Teste: RightShift fecha/abre o menu.
 ]=]
 
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/gss6506507-pixel/Roblox-GrossHub-Library/main/GrossHubUI.lua?v=1c29bee"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/gss6506507-pixel/Roblox-GrossHub-Library/main/GrossHubUI.lua?v=help-info-1"))()
 
 local Window = Library:CreateWindow({
     Title = "GrossHubUI Example",
@@ -19,6 +19,16 @@ local Main = Window:CreateTab({
 local Settings = Window:CreateTab({
     Name = "Settings",
     Icon = "gear",
+})
+
+local KillAura = Main:CreateToggle({
+    Name = "Kill Aura",
+    Flag = "KillAura",
+    Default = false,
+    Description = "Ativa ou desativa a Kill Aura. Quando ligada, o script procura alvos válidos dentro do alcance configurado e executa a ação definida pelo seu código de combate.",
+    Callback = function(value)
+        Library:Notify({ Title = "Kill Aura", Content = value and "Ativada" or "Desativada", Duration = 2 })
+    end,
 })
 
 local Enabled = Main:CreateToggle({

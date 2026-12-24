@@ -315,7 +315,37 @@ local function attachElements(api, page)
 		return row
 	end
 
-	function api:CreateLabel(text)
+	
+local function addInfoButton(row, description, title)
+if type(description) ~= "string" or description == "" then return nil end
+local info = create("ImageButton", { Name = "InfoButton", Image = "rbxassetid://131271826879872", BackgroundTransparency = 1, ImageColor3 = Theme.SubText, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.fromOffset(18, 18), AutoButtonColor = false, ZIndex = 6, Parent = row })
+local popup
+info.MouseEnter:Connect(function() tween(info, TI, { ImageColor3 = Theme.Accent }) end)
+info.MouseLeave:Connect(function() if not popup then tween(info, TI, { ImageColor3 = Theme.SubText }) end end)
+info.Activated:Connect(function()
+if popup then popup:Destroy(); popup = nil; tween(info, TI, { ImageColor3 = Theme.SubText }); return end
+local width = 250
+popup = create("Frame", { Name = "InfoPopup", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.03, Size = UDim2.fromOffset(width, 0), AutomaticSize = Enum.AutomaticSize.Y, ZIndex = 100, Parent = ScreenGui })
+corner(popup, 8); stroke(popup, Theme.Stroke, 0.25)
+create("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = popup })
+create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, Parent = popup })
+create("TextLabel", { BackgroundTransparency = 1, Text = title or "Ajuda", FontFace = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 1, ZIndex = 101, Parent = popup })
+create("TextLabel", { BackgroundTransparency = 1, Text = description, FontFace = FONT_MAIN, TextColor3 = Theme.SubText, TextSize = 13, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, ZIndex = 101, Parent = popup })
+task.defer(function()
+if not popup or not popup.Parent then return end
+local pos, size = row.AbsolutePosition, row.AbsoluteSize
+local x = pos.X + size.X + 8
+if x + width > ScreenGui.AbsoluteSize.X then x = math.max(8, pos.X - width - 8) end
+local y = math.clamp(pos.Y, 8, math.max(8, ScreenGui.AbsoluteSize.Y - 120))
+popup.Position = UDim2.fromOffset(x, y)
+end)
+tween(info, TI, { ImageColor3 = Theme.Accent })
+end)
+row.AncestryChanged:Connect(function(_, parent) if not parent and popup then popup:Destroy() end end)
+return info
+end
+
+function api:CreateLabel(text)
 		api._order += 1
 		local row = create("Frame", {
 			BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0),
@@ -367,7 +397,7 @@ local function attachElements(api, page)
 		create("TextLabel", {
 			BackgroundTransparency = 1, Text = bcfg.Name or "Button",
 			FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
-			Size = UDim2.new(1, 0, 1, 0), Parent = btnEl,
+			Size = UDim2.new(1, bcfg.Description and -38 or 0, 1, 0), Position = bcfg.Description and UDim2.fromOffset(28, 0) or UDim2.fromOffset(0, 0), Parent = btnEl,
 		})
 		btnEl.MouseEnter:Connect(function() tween(btnEl, TI, { BackgroundColor3 = Theme.ElementHover }) end)
 		btnEl.MouseLeave:Connect(function() tween(btnEl, TI, { BackgroundColor3 = Theme.Element }) end)
@@ -414,7 +444,7 @@ local function attachElements(api, page)
 				BackgroundTransparency = 1, Text = tocfg.Name or "Toggle",
 				FontFace = FONT_MAIN, TextColor3 = Theme.Text, TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left, AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(1, -154, 1, 0), Parent = btnEl,
+				Position = tocfg.Description and UDim2.new(0, 36, 0.5, 0) or UDim2.new(0, 10, 0.5, 0), Size = UDim2.new(1, tocfg.Description and -180 or -154, 1, 0), Parent = btnEl,
 			})
 			local track = create("Frame", {
 				BackgroundColor3 = state and Theme.Accent or Theme.Off,
