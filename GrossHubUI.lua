@@ -179,12 +179,12 @@ local function makeDraggable(frame, handle)
 			startFramePos = frame.Position
 			targetPosition = startFramePos
 			if renderConnection then renderConnection:Disconnect() end
-			renderConnection = RunService.RenderStepped:Connect(function()
-				if not frame.Parent then stopDrag(); return end
-				if dragging and targetPosition then
-					frame.Position = frame.Position:Lerp(targetPosition, 0.28)
-				end
-			end)
+				renderConnection = RunService.RenderStepped:Connect(function()
+					if not frame.Parent then stopDrag(); return end
+					if dragging and targetPosition then
+						frame.Position = frame.Position:Lerp(targetPosition, 0.20)
+					end
+				end)
 			inp.Changed:Connect(function()
 				if inp.UserInputState == Enum.UserInputState.End then stopDrag() end
 			end)
@@ -236,8 +236,8 @@ local function bindDrag(region, onUpdate)
 			renderConnection = RunService.RenderStepped:Connect(function()
 				if not region.Parent then stopDrag(); return end
 				if dragging and targetX and targetY then
-					currentX += (targetX - currentX) * 0.32
-					currentY += (targetY - currentY) * 0.32
+					currentX += (targetX - currentX) * 0.24
+					currentY += (targetY - currentY) * 0.24
 					if math.abs(targetX - currentX) < 0.001 then currentX = targetX end
 					if math.abs(targetY - currentY) < 0.001 then currentY = targetY end
 					onUpdate(currentX, currentY)
