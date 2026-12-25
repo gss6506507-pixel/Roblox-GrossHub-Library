@@ -1116,7 +1116,7 @@ function Library:CreateWindow(cfg)
 	local SettingsBtn = create("ImageButton", {
 		Name = "SettingsButton", Image = "rbxassetid://7059346373", ImageColor3 = Theme.SubText,
 		BackgroundColor3 = Theme.Element, BackgroundTransparency = 1, AutoButtonColor = false,
-		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -274, 0.5, 0),
+		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -284, 0.5, 0),
 		Size = UDim2.fromOffset(26, 26), ZIndex = 8, Parent = TopBar,
 	})
 	corner(SettingsBtn, 6)
