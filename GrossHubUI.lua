@@ -18,14 +18,14 @@ local httpRequest = (syn and syn.request) or (http and http.request) or http_req
 -- Theme
 ----------------------------------------------------------------------
 local Theme = {
-	Background = Color3.fromRGB(16, 16, 16),
-	Secondary  = Color3.fromRGB(27, 27, 27),
-	Element    = Color3.fromRGB(34, 34, 34),
-	ElementHover = Color3.fromRGB(42, 42, 42),
-	Off        = Color3.fromRGB(55, 55, 55),
-	Stroke     = Color3.fromRGB(171, 171, 171),
+	Background = Color3.fromRGB(28, 32, 42),
+	Secondary  = Color3.fromRGB(45, 52, 67),
+	Element    = Color3.fromRGB(58, 68, 86),
+	ElementHover = Color3.fromRGB(76, 90, 113),
+	Off        = Color3.fromRGB(92, 106, 130),
+	Stroke     = Color3.fromRGB(205, 216, 235),
 	Text       = Color3.fromRGB(255, 255, 255),
-	SubText    = Color3.fromRGB(175, 175, 175),
+	SubText    = Color3.fromRGB(210, 218, 232),
 	Warning    = Color3.fromRGB(255, 190, 70),
 	Accent     = Color3.fromRGB(100, 160, 255),
 }
@@ -38,7 +38,7 @@ local FONT_MAIN  = Font.new("rbxasset://fonts/families/Jura.json", Enum.FontWeig
 local TI    = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local TI_S  = TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
 
-local STROKE_T = 0.83 -- matches the TopBar stroke
+local STROKE_T = 0.62 -- contraste maior para elementos e bordas
 
 ----------------------------------------------------------------------
 -- Helpers
@@ -82,9 +82,9 @@ end
 local function addGlass(parent, tint, alpha)
 	local gradient = create("UIGradient", {
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, tint or Color3.fromRGB(76, 92, 118)),
-			ColorSequenceKeypoint.new(0.48, Color3.fromRGB(33, 40, 55)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 18, 27)),
+			ColorSequenceKeypoint.new(0, tint or Color3.fromRGB(110, 128, 158)),
+			ColorSequenceKeypoint.new(0.48, Color3.fromRGB(62, 76, 98)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(36, 44, 62)),
 		}),
 		Rotation = 125,
 		Parent = parent,
@@ -973,13 +973,13 @@ function Library:CreateWindow(cfg)
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		Size = UDim2.fromOffset(532, 410),
 		BackgroundColor3 = Theme.Background,
-		BackgroundTransparency = cfg.BackgroundTransparency or 0.15,
+		BackgroundTransparency = cfg.BackgroundTransparency or 0.06,
 		BorderSizePixel = 0,
 		Parent = ScreenGui,
 	})
 	corner(BG, 10)
 	stroke(BG, Theme.Stroke, 0.38, 1.2)
-	addGlass(BG, Color3.fromRGB(70, 86, 112), cfg.BackgroundTransparency or 0.15)
+	addGlass(BG, Color3.fromRGB(110, 128, 158), cfg.BackgroundTransparency or 0.06)
 	addShadow(BG, 20, 0.5)
 
 	-- Floating Toggle Button
