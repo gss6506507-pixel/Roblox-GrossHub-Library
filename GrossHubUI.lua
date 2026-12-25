@@ -1025,6 +1025,7 @@ function Library:CreateWindow(cfg)
 		BackgroundColor3 = Theme.Background,
 		BackgroundTransparency = cfg.BackgroundTransparency or 0.06,
 		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		Parent = ScreenGui,
 	})
 	corner(BG, 10)
@@ -1198,6 +1199,7 @@ function Library:CreateWindow(cfg)
 	local Body = create("Frame", {
 		Name = "Body", BackgroundTransparency = 1,
 		Position = UDim2.new(0, 0, 0, 45), Size = UDim2.new(1, 0, 1, -45),
+		ClipsDescendants = true,
 		Parent = BG,
 	})
 
@@ -1238,10 +1240,11 @@ function Library:CreateWindow(cfg)
 	local WINDOW_WIDTH = 720
 	local MIN_WINDOW_HEIGHT = math.max(220, tonumber(cfg.MinHeight) or 260)
 	local MAX_WINDOW_HEIGHT = math.max(MIN_WINDOW_HEIGHT, tonumber(cfg.MaxHeight) or 720)
+	local CONTENT_BOTTOM_PADDING = tonumber(cfg.ContentBottomPadding) or 18
 	Window._contentHeight = MIN_WINDOW_HEIGHT
 	local function resizeWindowToContent(content, extraHeight)
 		if not content or not content.Parent then return end
-		local desired = math.ceil(content.AbsoluteSize.Y + 45 + (extraHeight or 0))
+		local desired = math.ceil(content.AbsoluteSize.Y + 45 + CONTENT_BOTTOM_PADDING + (extraHeight or 0))
 		local height = math.clamp(desired, MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT)
 		Window._contentHeight = height
 		if not minimized then
@@ -1292,7 +1295,7 @@ function Library:CreateWindow(cfg)
 				CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.None,
 				ScrollingDirection = Enum.ScrollingDirection.Y, ScrollingEnabled = true,
 				ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke,
-				ScrollBarImageTransparency = 0.5, Parent = pageWrap,
+				ScrollBarImageTransparency = 0.5, ClipsDescendants = true, Parent = pageWrap,
 			})
 			local mainContent = create("Frame", {
 				Name = "MainContent", BackgroundTransparency = 1,
