@@ -1288,6 +1288,38 @@ function Library:CreateWindow(cfg)
 		return Tab
 	end
 
+
+	-- Built-in Settings tab. It is created by the library, not by the example.
+	local BuiltInSettings = Window:CreateTab({ Name = "Settings", Icon = "gear" })
+	BuiltInSettings:CreateLabel("Configurações salvas")
+	local ConfigName = BuiltInSettings:CreateTextbox({ Name = "Nome da configuração", Flag = "", Default = "default", Placeholder = "ex.: combate, farm, pvp" })
+	local ConfigList = BuiltInSettings:CreateDropdown({ Name = "Configurações disponíveis", Flag = "", Options = Library:ListConfigs() })
+	local function selectedConfigName()
+		local typed = tostring(ConfigName:Get() or ""):gsub("^%s+", ""):gsub("%s+$", "")
+		if typed ~= "" then return typed end
+		return ConfigList:Get() or "default"
+	end
+	local function refreshConfigList(selectName)
+		local names = Library:ListConfigs(); ConfigList:Refresh(names)
+		if selectName and selectName ~= "" then ConfigList:Set(selectName) end
+	end
+	local function configNotice(title, ok, message)
+		Library:Notify({ Title = ok and title or ("Erro: " .. title), Content = tostring(message or (ok and "Concluído" or "Falha")), Duration = 3 })
+	end
+	BuiltInSettings:CreateButton({ Name = "Salvar configuração", Description = "Salva todos os controles registrados usando o nome digitado.", Callback = function()
+		local name = selectedConfigName(); local ok, message = Library:SaveConfig(name); refreshConfigList(name); configNotice("Configuração salva", ok, message or name)
+	end })
+	BuiltInSettings:CreateButton({ Name = "Deletar configuração", Description = "Remove a configuração selecionada ou o nome digitado.", Callback = function()
+		local name = selectedConfigName(); local ok, message = Library:DeleteConfig(name); refreshConfigList(); configNotice("Configuração deletada", ok, message or name)
+	end })
+	BuiltInSettings:CreateButton({ Name = "Load config", Description = "Carrega os valores da configuração selecionada.", Callback = function()
+		local name = selectedConfigName(); local ok, message = Library:LoadConfig(name); configNotice("Configuração carregada", ok, message or name)
+	end })
+	BuiltInSettings:CreateButton({ Name = "Autoload config", Description = "Define a configuração selecionada para carregar automaticamente na próxima execução.", Callback = function()
+		local name = selectedConfigName(); local ok, message = Library:SetAutoLoad(name); configNotice("Autoload definido", ok, message or name)
+	end })
+	Window.Settings = BuiltInSettings
+
 	function Window:SaveConfig(name) return Library:SaveConfig(name) end
 	function Window:LoadConfig(name) return Library:LoadConfig(name) end
 	function Window:DeleteConfig(name) return Library:DeleteConfig(name) end

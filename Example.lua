@@ -16,10 +16,6 @@ local Main = Window:CreateTab({
     Icon = "home",
 })
 
-local Settings = Window:CreateTab({
-    Name = "Settings",
-    Icon = "gear",
-})
 
 local KillAura = Main:CreateToggle({
     Name = "Kill Aura",
@@ -72,46 +68,6 @@ local Message = Main:CreateTextbox({
     end,
 })
 
-local Accent = Settings:CreateColorPicker({
-    Name = "Accent",
-    Flag = "Accent",
-    Default = Color3.fromRGB(100, 160, 255),
-})
-
-Settings:CreateButton({
-    Name = "Notificar",
-    Callback = function()
-        Library:Notify({
-            Title = "Teste",
-            Content = "Notificação no canto superior esquerdo.",
-            Duration = 4,
-        })
-    end,
-})
-
-Settings:CreateButton({
-    Name = "Salvar config: default",
-    Callback = function()
-        local ok, message = Window:SaveConfig("default")
-        Library:Notify({
-            Title = ok and "Configuração salva" or "Erro ao salvar",
-            Content = tostring(message or "default"),
-            Duration = 3,
-        })
-    end,
-})
-
-Settings:CreateButton({
-    Name = "Carregar config: default",
-    Callback = function()
-        local ok, message = Window:LoadConfig("default")
-        Library:Notify({
-            Title = ok and "Configuração carregada" or "Erro ao carregar",
-            Content = tostring(message or "default"),
-            Duration = 3,
-        })
-    end,
-})
 
 -- Descomente para carregar automaticamente ao iniciar:
 -- Window:AutoLoad("default")
