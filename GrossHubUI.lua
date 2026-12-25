@@ -1181,54 +1181,7 @@ function Library:CreateWindow(cfg)
 	local MinBtn   = ctrlBtn("minus", -42, Theme.Text)
 	local DcBtn    = ctrlBtn("discord", -74, Color3.fromRGB(88, 101, 242))
 
-	-- Perfil compacto do jogador no cabeçalho. O nome nunca invade os controles.
-	local profile = create("Frame", {
-		Name = "PlayerProfile", BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.42,
-		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -136, 0.5, 0),
-		Size = UDim2.fromOffset(145, 34), BorderSizePixel = 0, ZIndex = 6, Parent = TopBar,
-	})
-	corner(profile, 8); stroke(profile, Theme.Stroke, 0.78)
-	local localPlayer = Players.LocalPlayer
-	local userId = localPlayer and localPlayer.UserId or 0
-	local avatar = create("ImageLabel", {
-		Name = "Avatar", Image = userId > 0 and ("rbxthumb://type=AvatarHeadShot&id=" .. userId .. "&w=48&h=48") or "",
-		BackgroundColor3 = Theme.Off, BackgroundTransparency = 0.2, AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(26, 26), ZIndex = 7, Parent = profile,
-	})
-	corner(avatar, 13); stroke(avatar, Theme.Stroke, 0.4)
-	local playerName = localPlayer and localPlayer.DisplayName or "Player"
-	local playerUser = localPlayer and localPlayer.Name or "player"
-	create("TextLabel", {
-		Name = "DisplayName", BackgroundTransparency = 1, Text = playerName, FontFace = FONT_TITLE,
-		TextColor3 = Theme.Text, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 5),
-		Size = UDim2.new(1, -44, 0, 13), ZIndex = 7, Parent = profile,
-	})
-	create("TextLabel", {
-		Name = "Username", BackgroundTransparency = 1, Text = "@" .. playerUser, FontFace = FONT_MAIN,
-		TextColor3 = Theme.SubText, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 18),
-		Size = UDim2.new(1, -44, 0, 11), ZIndex = 7, Parent = profile,
-	})
-
-	local SettingsBtn = create("ImageButton", {
-		Name = "SettingsButton", Image = "rbxassetid://7059346373", ImageColor3 = Theme.SubText,
-		BackgroundColor3 = Theme.Element, BackgroundTransparency = 1, AutoButtonColor = false,
-		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -284, 0.5, 0),
-		Size = UDim2.fromOffset(26, 26), ZIndex = 8, Parent = TopBar,
-	})
-	corner(SettingsBtn, 6)
-	local settingsRotation = 0
-	SettingsBtn.MouseEnter:Connect(function()
-		tween(SettingsBtn, TI, { BackgroundTransparency = 0, ImageColor3 = Theme.Accent })
-		settingsRotation += 360
-		tween(SettingsBtn, TI_S, { Rotation = settingsRotation })
-	end)
-	SettingsBtn.MouseLeave:Connect(function()
-		tween(SettingsBtn, TI, { BackgroundTransparency = 1, ImageColor3 = Theme.SubText })
-	end)
-
-	local DC_LINK = cfg.DiscordInvite or "https://discord.gg/grosshub"
+		local DC_LINK = cfg.DiscordInvite or "https://discord.gg/grosshub"
 	local DC_CODE = cfg.DiscordCode or "grosshub"
 
 	DcBtn.Activated:Connect(function()
@@ -1250,16 +1203,71 @@ function Library:CreateWindow(cfg)
 	})
 
 	-- Tab list (left)
-	local TabList = create("ScrollingFrame", {
-		Name = "TabList", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.2,
-		BorderSizePixel = 0, Size = UDim2.new(0, 140, 1, 0),
-		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke, ScrollBarImageTransparency = 0.5,
-		Parent = Body,
+		local TabList = create("ScrollingFrame", {
+			Name = "TabList", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.2,
+			BorderSizePixel = 0, Size = UDim2.new(0, 140, 1, -52),
+			CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke, ScrollBarImageTransparency = 0.5,
+			Parent = Body,
 	}, {
 		create("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }),
-		create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
-	})
+			create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }),
+		})
+
+		-- Rodapé fixo da sidebar: fica fora do conteúdo rolável das abas.
+		local SidebarFooter = create("Frame", {
+			Name = "SidebarFooter", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.02,
+			BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -52),
+			Size = UDim2.new(0, 140, 0, 52), ZIndex = 10, Parent = Body,
+		})
+		stroke(SidebarFooter, Theme.Stroke, 0.68)
+
+		-- Perfil compacto do jogador, fixado na parte inferior da sidebar.
+		local profile = create("Frame", {
+			Name = "PlayerProfile", BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.42,
+			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0),
+			Size = UDim2.fromOffset(96, 34), BorderSizePixel = 0, ZIndex = 11, Parent = SidebarFooter,
+		})
+		corner(profile, 8); stroke(profile, Theme.Stroke, 0.78)
+		local localPlayer = Players.LocalPlayer
+		local userId = localPlayer and localPlayer.UserId or 0
+		local avatar = create("ImageLabel", {
+			Name = "Avatar", Image = userId > 0 and ("rbxthumb://type=AvatarHeadShot&id=" .. userId .. "&w=48&h=48") or "",
+			BackgroundColor3 = Theme.Off, BackgroundTransparency = 0.2, AnchorPoint = Vector2.new(0, 0.5),
+			Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(26, 26), ZIndex = 12, Parent = profile,
+		})
+		corner(avatar, 13); stroke(avatar, Theme.Stroke, 0.4)
+		local playerName = localPlayer and localPlayer.DisplayName or "Player"
+		local playerUser = localPlayer and localPlayer.Name or "player"
+		create("TextLabel", {
+			Name = "DisplayName", BackgroundTransparency = 1, Text = playerName, FontFace = FONT_TITLE,
+			TextColor3 = Theme.Text, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 5),
+			Size = UDim2.new(1, -44, 0, 13), ZIndex = 12, Parent = profile,
+		})
+		create("TextLabel", {
+			Name = "Username", BackgroundTransparency = 1, Text = "@" .. playerUser, FontFace = FONT_MAIN,
+			TextColor3 = Theme.SubText, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left,
+			TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 18),
+			Size = UDim2.new(1, -44, 0, 11), ZIndex = 12, Parent = profile,
+		})
+
+		local SettingsBtn = create("ImageButton", {
+			Name = "SettingsButton", Image = "rbxassetid://7059346373", ImageColor3 = Theme.SubText,
+			BackgroundColor3 = Theme.Element, BackgroundTransparency = 1, AutoButtonColor = false,
+			AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0),
+			Size = UDim2.fromOffset(26, 26), ZIndex = 12, Parent = SidebarFooter,
+		})
+		corner(SettingsBtn, 6)
+		local settingsRotation = 0
+		SettingsBtn.MouseEnter:Connect(function()
+			tween(SettingsBtn, TI, { BackgroundTransparency = 0, ImageColor3 = Theme.Accent })
+			settingsRotation += 360
+			tween(SettingsBtn, TI_S, { Rotation = settingsRotation })
+		end)
+		SettingsBtn.MouseLeave:Connect(function()
+			tween(SettingsBtn, TI, { BackgroundTransparency = 1, ImageColor3 = Theme.SubText })
+		end)
 
 	-- Content (right)
 	local Content = create("Frame", {
