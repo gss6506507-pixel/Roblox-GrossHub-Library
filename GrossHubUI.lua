@@ -1280,21 +1280,31 @@ function Library:CreateWindow(cfg)
 				ScrollingDirection = Enum.ScrollingDirection.Y, ScrollingEnabled = true,
 				ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke,
 				ScrollBarImageTransparency = 0.5, Parent = pageWrap,
+			})
+			local mainContent = create("Frame", {
+				Name = "MainContent", BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 0),
+				AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0,
+				Parent = mainScroll,
 			}, {
 				create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
 				create("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
 			})
-			local mainLayout = mainScroll:FindFirstChildOfClass("UIListLayout")
-			local mainPadding = mainScroll:FindFirstChildOfClass("UIPadding")
+			local mainLayout = mainContent:FindFirstChildOfClass("UIListLayout")
+			local mainPadding = mainContent:FindFirstChildOfClass("UIPadding")
 			local function updateMainCanvas()
 				if not mainLayout or not mainLayout.Parent then return end
 				local paddingY = mainPadding and (mainPadding.PaddingTop.Offset + mainPadding.PaddingBottom.Offset) or 0
-				mainScroll.CanvasSize = UDim2.fromOffset(0, math.ceil(mainLayout.AbsoluteContentSize.Y + paddingY + 2))
+				mainScroll.CanvasSize = UDim2.fromOffset(0, math.ceil(mainContent.AbsoluteSize.Y + paddingY + 2))
 			end
 			local mainLayoutConnection = mainLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateMainCanvas)
+			local mainContentConnection = mainContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateMainCanvas)
 			updateMainCanvas()
 			pageWrap.AncestryChanged:Connect(function(_, parent)
-				if not parent and mainLayoutConnection then mainLayoutConnection:Disconnect() end
+				if not parent then
+					if mainLayoutConnection then mainLayoutConnection:Disconnect() end
+					if mainContentConnection then mainContentConnection:Disconnect() end
+				end
 			end)
 
 		local btn = create("TextButton", {
@@ -1351,7 +1361,7 @@ function Library:CreateWindow(cfg)
 		if #Window.Tabs == 1 then select() end
 
 		-- Attach standard elements to the main tab page
-		attachElements(Tab, mainScroll)
+			attachElements(Tab, mainContent)
 
 		function Tab:CreateSubTab(stcfg)
 			stcfg = stcfg or {}
