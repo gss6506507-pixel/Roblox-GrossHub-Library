@@ -1216,17 +1216,16 @@ function Library:CreateWindow(cfg)
 
 		-- Rodapé fixo da sidebar: fica fora do conteúdo rolável das abas.
 		local SidebarFooter = create("Frame", {
-			Name = "SidebarFooter", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.02,
+			Name = "SidebarFooter", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 1,
 			BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -52),
 			Size = UDim2.new(0, 176, 0, 52), ZIndex = 10, Parent = Body,
 		})
-		stroke(SidebarFooter, Theme.Stroke, 0.68)
 
-		-- Perfil compacto do jogador, fixado na parte inferior da sidebar.
+		-- Card único do jogador: perfil e engrenagem ficam no mesmo container.
 		local profile = create("Frame", {
 			Name = "PlayerProfile", BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.42,
-			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0),
-			Size = UDim2.fromOffset(128, 34), BorderSizePixel = 0, ZIndex = 11, Parent = SidebarFooter,
+			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 7, 0.5, 0),
+			Size = UDim2.fromOffset(162, 38), BorderSizePixel = 0, ZIndex = 11, Parent = SidebarFooter,
 		})
 		corner(profile, 8); stroke(profile, Theme.Stroke, 0.78)
 		local localPlayer = Players.LocalPlayer
@@ -1243,20 +1242,20 @@ function Library:CreateWindow(cfg)
 			Name = "DisplayName", BackgroundTransparency = 1, Text = playerName, FontFace = FONT_TITLE,
 			TextColor3 = Theme.Text, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 5),
-			Size = UDim2.new(1, -44, 0, 13), ZIndex = 12, Parent = profile,
+			Size = UDim2.new(1, -78, 0, 13), ZIndex = 12, Parent = profile,
 		})
 		create("TextLabel", {
 			Name = "Username", BackgroundTransparency = 1, Text = "@" .. playerUser, FontFace = FONT_MAIN,
 			TextColor3 = Theme.SubText, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 18),
-			Size = UDim2.new(1, -44, 0, 11), ZIndex = 12, Parent = profile,
+			Size = UDim2.new(1, -78, 0, 11), ZIndex = 12, Parent = profile,
 		})
 
 		local SettingsBtn = create("ImageButton", {
 			Name = "SettingsButton", Image = "rbxassetid://7059346373", ImageColor3 = Theme.SubText,
 			BackgroundColor3 = Theme.Element, BackgroundTransparency = 1, AutoButtonColor = false,
 			AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
-			Size = UDim2.fromOffset(26, 26), ZIndex = 12, Parent = SidebarFooter,
+			Size = UDim2.fromOffset(26, 26), ZIndex = 13, Parent = profile,
 		})
 		corner(SettingsBtn, 6)
 		local settingsRotation = 0
