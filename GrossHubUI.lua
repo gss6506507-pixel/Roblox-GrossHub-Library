@@ -1273,16 +1273,29 @@ function Library:CreateWindow(cfg)
 		stroke(subNav, Theme.Stroke, STROKE_T, 1)
 
 		-- Main content area (under subNav or full page)
-		local mainScroll = create("ScrollingFrame", {
-			Name = "MainScroll", BackgroundTransparency = 1,
-			Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, 0, 1, 0),
-			CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke,
-			ScrollBarImageTransparency = 0.5, Parent = pageWrap,
-		}, {
-			create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-			create("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
-		})
+			local mainScroll = create("ScrollingFrame", {
+				Name = "MainScroll", BackgroundTransparency = 1,
+				Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, 0, 1, 0),
+				CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.None,
+				ScrollingDirection = Enum.ScrollingDirection.Y, ScrollingEnabled = true,
+				ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke,
+				ScrollBarImageTransparency = 0.5, Parent = pageWrap,
+			}, {
+				create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+				create("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+			})
+			local mainLayout = mainScroll:FindFirstChildOfClass("UIListLayout")
+			local mainPadding = mainScroll:FindFirstChildOfClass("UIPadding")
+			local function updateMainCanvas()
+				if not mainLayout or not mainLayout.Parent then return end
+				local paddingY = mainPadding and (mainPadding.PaddingTop.Offset + mainPadding.PaddingBottom.Offset) or 0
+				mainScroll.CanvasSize = UDim2.fromOffset(0, math.ceil(mainLayout.AbsoluteContentSize.Y + paddingY + 2))
+			end
+			local mainLayoutConnection = mainLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateMainCanvas)
+			updateMainCanvas()
+			pageWrap.AncestryChanged:Connect(function(_, parent)
+				if not parent and mainLayoutConnection then mainLayoutConnection:Disconnect() end
+			end)
 
 		local btn = create("TextButton", {
 			Name = tabName .. "Btn", Text = "", AutoButtonColor = false,

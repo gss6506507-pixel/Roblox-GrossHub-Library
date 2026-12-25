@@ -3,7 +3,7 @@
     Teste: RightShift fecha/abre o menu.
 ]=]
 
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/gss6506507-pixel/Roblox-GrossHub-Library/main/GrossHubUI.lua?v=size-720x490"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/gss6506507-pixel/Roblox-GrossHub-Library/main/GrossHubUI.lua?v=dynamic-main-content"))()
 
 local Window = Library:CreateWindow({
     Title = "GrossHubUI Example",
