@@ -4,6 +4,7 @@
 ]]
 
 local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
@@ -76,6 +77,20 @@ local function addShadow(parent, blur, trans)
 		})
 	end)
 	return ok and shadow or nil
+end
+
+local function addGlass(parent, tint, alpha)
+	local gradient = create("UIGradient", {
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, tint or Color3.fromRGB(76, 92, 118)),
+			ColorSequenceKeypoint.new(0.48, Color3.fromRGB(33, 40, 55)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 18, 27)),
+		}),
+		Rotation = 125,
+		Parent = parent,
+	})
+	if alpha then parent.BackgroundTransparency = alpha end
+	return gradient
 end
 
 local function tween(obj, info, props)
@@ -962,8 +977,9 @@ function Library:CreateWindow(cfg)
 		BorderSizePixel = 0,
 		Parent = ScreenGui,
 	})
-	corner(BG, 6)
-	stroke(BG, Theme.Stroke, 0.5)
+	corner(BG, 10)
+	stroke(BG, Theme.Stroke, 0.38, 1.2)
+	addGlass(BG, Color3.fromRGB(70, 86, 112), cfg.BackgroundTransparency or 0.15)
 	addShadow(BG, 20, 0.5)
 
 	-- Floating Toggle Button
@@ -1020,13 +1036,14 @@ function Library:CreateWindow(cfg)
 	local TopBar = create("Frame", {
 		Name = "TopBar",
 		BackgroundColor3 = Theme.Secondary,
-		BackgroundTransparency = 0.05,
+		BackgroundTransparency = 0.08,
 		Size = UDim2.new(1, 0, 0, 45),
 		BorderSizePixel = 0,
 		ZIndex = 5,
 		Parent = BG,
 	})
-	stroke(TopBar, Theme.Stroke, STROKE_T)
+	addGlass(TopBar, Color3.fromRGB(72, 88, 116), 0.08)
+	stroke(TopBar, Theme.Stroke, 0.68)
 	addShadow(TopBar, 10, 0.86)
 
 	create("TextLabel", {
@@ -1034,7 +1051,7 @@ function Library:CreateWindow(cfg)
 		FontFace = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
 		BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 16, 0.5, 0), Size = UDim2.new(0, 300, 0, 22),
+		Position = UDim2.new(0, 16, 0.5, 0), Size = UDim2.new(0, 210, 0, 22),
 		Parent = TopBar,
 	})
 
@@ -1064,6 +1081,54 @@ function Library:CreateWindow(cfg)
 	local CloseBtn = ctrlBtn("x", -10, Color3.fromRGB(255, 90, 90))
 	local MinBtn   = ctrlBtn("minus", -42, Theme.Text)
 	local DcBtn    = ctrlBtn("discord", -74, Color3.fromRGB(88, 101, 242))
+
+	-- Perfil compacto do jogador no cabeçalho. O nome nunca invade os controles.
+	local profile = create("Frame", {
+		Name = "PlayerProfile", BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.42,
+		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -136, 0.5, 0),
+		Size = UDim2.fromOffset(145, 34), BorderSizePixel = 0, ZIndex = 6, Parent = TopBar,
+	})
+	corner(profile, 8); stroke(profile, Theme.Stroke, 0.78)
+	addGlass(profile, Color3.fromRGB(112, 128, 155), 0.42)
+	local localPlayer = Players.LocalPlayer
+	local userId = localPlayer and localPlayer.UserId or 0
+	local avatar = create("ImageLabel", {
+		Name = "Avatar", Image = userId > 0 and ("rbxthumb://type=AvatarHeadShot&id=" .. userId .. "&w=48&h=48") or "",
+		BackgroundColor3 = Theme.Off, BackgroundTransparency = 0.2, AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 6, 0.5, 0), Size = UDim2.fromOffset(26, 26), ZIndex = 7, Parent = profile,
+	})
+	corner(avatar, 13); stroke(avatar, Theme.Stroke, 0.4)
+	local playerName = localPlayer and localPlayer.DisplayName or "Player"
+	local playerUser = localPlayer and localPlayer.Name or "player"
+	create("TextLabel", {
+		Name = "DisplayName", BackgroundTransparency = 1, Text = playerName, FontFace = FONT_TITLE,
+		TextColor3 = Theme.Text, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 5),
+		Size = UDim2.new(1, -44, 0, 13), ZIndex = 7, Parent = profile,
+	})
+	create("TextLabel", {
+		Name = "Username", BackgroundTransparency = 1, Text = "@" .. playerUser, FontFace = FONT_MAIN,
+		TextColor3 = Theme.SubText, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd, Position = UDim2.new(0, 38, 0, 18),
+		Size = UDim2.new(1, -44, 0, 11), ZIndex = 7, Parent = profile,
+	})
+
+	local SettingsBtn = create("ImageButton", {
+		Name = "SettingsButton", Image = "rbxassetid://7059346373", ImageColor3 = Theme.SubText,
+		BackgroundColor3 = Theme.Element, BackgroundTransparency = 1, AutoButtonColor = false,
+		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -274, 0.5, 0),
+		Size = UDim2.fromOffset(26, 26), ZIndex = 8, Parent = TopBar,
+	})
+	corner(SettingsBtn, 6)
+	local settingsRotation = 0
+	SettingsBtn.MouseEnter:Connect(function()
+		tween(SettingsBtn, TI, { BackgroundTransparency = 0, ImageColor3 = Theme.Accent })
+		settingsRotation += 360
+		tween(SettingsBtn, TI_S, { Rotation = settingsRotation })
+	end)
+	SettingsBtn.MouseLeave:Connect(function()
+		tween(SettingsBtn, TI, { BackgroundTransparency = 1, ImageColor3 = Theme.SubText })
+	end)
 
 	local DC_LINK = cfg.DiscordInvite or "https://discord.gg/grosshub"
 	local DC_CODE = cfg.DiscordCode or "grosshub"
@@ -1289,36 +1354,34 @@ function Library:CreateWindow(cfg)
 	end
 
 
-	-- Built-in Settings tab. It is created by the library, not by the example.
-	local BuiltInSettings = Window:CreateTab({ Name = "Settings", Icon = "gear" })
-	BuiltInSettings:CreateLabel("Configurações salvas")
-	local ConfigName = BuiltInSettings:CreateTextbox({ Name = "Nome da configuração", Flag = "", Default = "default", Placeholder = "ex.: combate, farm, pvp" })
-	local ConfigList = BuiltInSettings:CreateDropdown({ Name = "Configurações disponíveis", Flag = "", Options = Library:ListConfigs() })
-	local function selectedConfigName()
-		local typed = tostring(ConfigName:Get() or ""):gsub("^%s+", ""):gsub("%s+$", "")
-		if typed ~= "" then return typed end
-		return ConfigList:Get() or "default"
-	end
-	local function refreshConfigList(selectName)
-		local names = Library:ListConfigs(); ConfigList:Refresh(names)
-		if selectName and selectName ~= "" then ConfigList:Set(selectName) end
-	end
-	local function configNotice(title, ok, message)
-		Library:Notify({ Title = ok and title or ("Erro: " .. title), Content = tostring(message or (ok and "Concluído" or "Falha")), Duration = 3 })
-	end
-	BuiltInSettings:CreateButton({ Name = "Salvar configuração", Description = "Salva todos os controles registrados usando o nome digitado.", Callback = function()
-		local name = selectedConfigName(); local ok, message = Library:SaveConfig(name); refreshConfigList(name); configNotice("Configuração salva", ok, message or name)
-	end })
-	BuiltInSettings:CreateButton({ Name = "Deletar configuração", Description = "Remove a configuração selecionada ou o nome digitado.", Callback = function()
-		local name = selectedConfigName(); local ok, message = Library:DeleteConfig(name); refreshConfigList(); configNotice("Configuração deletada", ok, message or name)
-	end })
-	BuiltInSettings:CreateButton({ Name = "Load config", Description = "Carrega os valores da configuração selecionada.", Callback = function()
-		local name = selectedConfigName(); local ok, message = Library:LoadConfig(name); configNotice("Configuração carregada", ok, message or name)
-	end })
-	BuiltInSettings:CreateButton({ Name = "Autoload config", Description = "Define a configuração selecionada para carregar automaticamente na próxima execução.", Callback = function()
-		local name = selectedConfigName(); local ok, message = Library:SetAutoLoad(name); configNotice("Autoload definido", ok, message or name)
-	end })
-	Window.Settings = BuiltInSettings
+	-- Settings modal: não ocupa uma aba e é aberto pela engrenagem do cabeçalho.
+	local SettingsModal = create("Frame", {
+		Name = "SettingsModal", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.08,
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53),
+		Size = UDim2.fromOffset(330, 285), Visible = false, ZIndex = 30, Parent = BG,
+	})
+	corner(SettingsModal, 10); addGlass(SettingsModal, Color3.fromRGB(80, 96, 124), 0.08); stroke(SettingsModal, Theme.Stroke, 0.35, 1.2); addShadow(SettingsModal, 18, 0.35)
+	create("TextLabel", { Name = "SettingsTitle", BackgroundTransparency = 1, Text = "Settings", FontFace = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -52, 0, 24), ZIndex = 31, Parent = SettingsModal })
+	local SettingsClose = create("TextButton", { Text = "×", FontFace = FONT_TITLE, TextColor3 = Theme.SubText, TextSize = 22, BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 7), Size = UDim2.fromOffset(26, 26), ZIndex = 31, Parent = SettingsModal })
+	SettingsClose.MouseEnter:Connect(function() tween(SettingsClose, TI, { TextColor3 = Color3.fromRGB(255, 90, 90) }) end)
+	SettingsClose.MouseLeave:Connect(function() tween(SettingsClose, TI, { TextColor3 = Theme.SubText }) end)
+	local SettingsScroll = create("ScrollingFrame", { Name = "SettingsScroll", BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 40), Size = UDim2.new(1, 0, 1, -40), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke, ZIndex = 31, Parent = SettingsModal }, { create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, Parent = nil }), create("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), Parent = nil }) })
+	for _, child in ipairs(SettingsScroll:GetChildren()) do if child:IsA("UIListLayout") or child:IsA("UIPadding") then child.Parent = SettingsScroll end end
+	local SettingsApi = {}
+	attachElements(SettingsApi, SettingsScroll)
+	SettingsApi:CreateLabel("Configurações salvas")
+	local ConfigName = SettingsApi:CreateTextbox({ Name = "Nome da configuração", Flag = "", Default = "default", Placeholder = "ex.: combate, farm, pvp" })
+	local ConfigList = SettingsApi:CreateDropdown({ Name = "Configurações disponíveis", Flag = "", Options = Library:ListConfigs() })
+	local function selectedConfigName() local typed = tostring(ConfigName:Get() or ""):gsub("^%s+", ""):gsub("%s+$", ""); if typed ~= "" then return typed end; return ConfigList:Get() or "default" end
+	local function refreshConfigList(selectName) local names = Library:ListConfigs(); ConfigList:Refresh(names); if selectName and selectName ~= "" then ConfigList:Set(selectName) end end
+	local function configNotice(title, ok, message) Library:Notify({ Title = ok and title or ("Erro: " .. title), Content = tostring(message or (ok and "Concluído" or "Falha")), Duration = 3 }) end
+	SettingsApi:CreateButton({ Name = "Salvar configuração", Description = "Salva todos os controles registrados usando o nome digitado.", Callback = function() local name = selectedConfigName(); local ok, message = Library:SaveConfig(name); refreshConfigList(name); configNotice("Configuração salva", ok, message or name) end })
+	SettingsApi:CreateButton({ Name = "Deletar configuração", Description = "Remove a configuração selecionada ou o nome digitado.", Callback = function() local name = selectedConfigName(); local ok, message = Library:DeleteConfig(name); refreshConfigList(); configNotice("Configuração deletada", ok, message or name) end })
+	SettingsApi:CreateButton({ Name = "Load config", Description = "Carrega os valores da configuração selecionada.", Callback = function() local name = selectedConfigName(); local ok, message = Library:LoadConfig(name); configNotice("Configuração carregada", ok, message or name) end })
+	SettingsApi:CreateButton({ Name = "Autoload config", Description = "Define a configuração selecionada para carregar automaticamente na próxima execução.", Callback = function() local name = selectedConfigName(); local ok, message = Library:SetAutoLoad(name); configNotice("Autoload definido", ok, message or name) end })
+	Window.Settings = SettingsApi
+	SettingsBtn.Activated:Connect(function() SettingsModal.Visible = not SettingsModal.Visible; if SettingsModal.Visible then tween(SettingsModal, TI_S, { BackgroundTransparency = 0.08 }) end end)
+	SettingsClose.Activated:Connect(function() SettingsModal.Visible = false end)
 
 	function Window:SaveConfig(name) return Library:SaveConfig(name) end
 	function Window:LoadConfig(name) return Library:LoadConfig(name) end
