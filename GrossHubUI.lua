@@ -162,13 +162,31 @@ end
 
 local function makeDraggable(frame, handle)
 	local dragging, dragInput, startPos, startFramePos
+	local targetPosition
+	local renderConnection
+	local function stopDrag()
+		dragging = false
+		if renderConnection then
+			renderConnection:Disconnect()
+			renderConnection = nil
+		end
+		if targetPosition and frame.Parent then frame.Position = targetPosition end
+	end
 	handle.InputBegan:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
 			startPos = inp.Position
 			startFramePos = frame.Position
+			targetPosition = startFramePos
+			if renderConnection then renderConnection:Disconnect() end
+			renderConnection = RunService.RenderStepped:Connect(function()
+				if not frame.Parent then stopDrag(); return end
+				if dragging and targetPosition then
+					frame.Position = frame.Position:Lerp(targetPosition, 0.28)
+				end
+			end)
 			inp.Changed:Connect(function()
-				if inp.UserInputState == Enum.UserInputState.End then dragging = false end
+				if inp.UserInputState == Enum.UserInputState.End then stopDrag() end
 			end)
 		end
 	end)
@@ -180,35 +198,65 @@ local function makeDraggable(frame, handle)
 	UserInputService.InputChanged:Connect(function(inp)
 		if inp == dragInput and dragging then
 			local delta = inp.Position - startPos
-			frame.Position = UDim2.new(
+			targetPosition = UDim2.new(
 				startFramePos.X.Scale, startFramePos.X.Offset + delta.X,
 				startFramePos.Y.Scale, startFramePos.Y.Offset + delta.Y)
 		end
+	end)
+	frame.AncestryChanged:Connect(function(_, parent)
+		if not parent then stopDrag() end
 	end)
 end
 
 local function bindDrag(region, onUpdate)
 	local dragging = false
-	local function upd(inp)
+	local targetX, targetY, currentX, currentY
+	local renderConnection
+	local function setTarget(inp)
 		local ap, sz = region.AbsolutePosition, region.AbsoluteSize
-		local ax = math.clamp((inp.Position.X - ap.X) / sz.X, 0, 1)
-		local ay = math.clamp((inp.Position.Y - ap.Y) / sz.Y, 0, 1)
-		onUpdate(ax, ay)
+		targetX = math.clamp((inp.Position.X - ap.X) / sz.X, 0, 1)
+		targetY = math.clamp((inp.Position.Y - ap.Y) / sz.Y, 0, 1)
+	end
+	local function stopDrag()
+		if not dragging then return end
+		dragging = false
+		if renderConnection then
+			renderConnection:Disconnect()
+			renderConnection = nil
+		end
+		if targetX and targetY then onUpdate(targetX, targetY) end
 	end
 	region.InputBegan:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
-			dragging = true; upd(inp)
+			dragging = true
+			setTarget(inp)
+			currentX, currentY = targetX, targetY
+			onUpdate(currentX, currentY)
+			if renderConnection then renderConnection:Disconnect() end
+			renderConnection = RunService.RenderStepped:Connect(function()
+				if not region.Parent then stopDrag(); return end
+				if dragging and targetX and targetY then
+					currentX += (targetX - currentX) * 0.32
+					currentY += (targetY - currentY) * 0.32
+					if math.abs(targetX - currentX) < 0.001 then currentX = targetX end
+					if math.abs(targetY - currentY) < 0.001 then currentY = targetY end
+					onUpdate(currentX, currentY)
+				end
+			end)
 		end
 	end)
 	region.InputEnded:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
-			dragging = false
+			stopDrag()
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(inp)
 		if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
-			upd(inp)
+			setTarget(inp)
 		end
+	end)
+	region.AncestryChanged:Connect(function(_, parent)
+		if not parent then stopDrag() end
 	end)
 end
 
