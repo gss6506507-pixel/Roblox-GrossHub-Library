@@ -1205,7 +1205,7 @@ function Library:CreateWindow(cfg)
 	-- Tab list (left)
 		local TabList = create("ScrollingFrame", {
 			Name = "TabList", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.2,
-			BorderSizePixel = 0, Size = UDim2.new(0, 140, 1, -52),
+				BorderSizePixel = 0, Size = UDim2.new(0, 176, 1, -52),
 			CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke, ScrollBarImageTransparency = 0.5,
 			Parent = Body,
@@ -1218,7 +1218,7 @@ function Library:CreateWindow(cfg)
 		local SidebarFooter = create("Frame", {
 			Name = "SidebarFooter", BackgroundColor3 = Theme.Secondary, BackgroundTransparency = 0.02,
 			BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -52),
-			Size = UDim2.new(0, 140, 0, 52), ZIndex = 10, Parent = Body,
+			Size = UDim2.new(0, 176, 0, 52), ZIndex = 10, Parent = Body,
 		})
 		stroke(SidebarFooter, Theme.Stroke, 0.68)
 
@@ -1226,7 +1226,7 @@ function Library:CreateWindow(cfg)
 		local profile = create("Frame", {
 			Name = "PlayerProfile", BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.42,
 			AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 8, 0.5, 0),
-			Size = UDim2.fromOffset(96, 34), BorderSizePixel = 0, ZIndex = 11, Parent = SidebarFooter,
+			Size = UDim2.fromOffset(128, 34), BorderSizePixel = 0, ZIndex = 11, Parent = SidebarFooter,
 		})
 		corner(profile, 8); stroke(profile, Theme.Stroke, 0.78)
 		local localPlayer = Players.LocalPlayer
@@ -1255,7 +1255,7 @@ function Library:CreateWindow(cfg)
 		local SettingsBtn = create("ImageButton", {
 			Name = "SettingsButton", Image = "rbxassetid://7059346373", ImageColor3 = Theme.SubText,
 			BackgroundColor3 = Theme.Element, BackgroundTransparency = 1, AutoButtonColor = false,
-			AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -6, 0.5, 0),
+			AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
 			Size = UDim2.fromOffset(26, 26), ZIndex = 12, Parent = SidebarFooter,
 		})
 		corner(SettingsBtn, 6)
@@ -1272,13 +1272,13 @@ function Library:CreateWindow(cfg)
 	-- Content (right)
 	local Content = create("Frame", {
 		Name = "Content", BackgroundTransparency = 1,
-		Position = UDim2.new(0, 141, 0, 0), Size = UDim2.new(1, -141, 1, 0),
+			Position = UDim2.new(0, 177, 0, 0), Size = UDim2.new(1, -177, 1, 0),
 		Parent = Body,
 	})
 
 	create("Frame", {
 		Name = "SideDivider", BackgroundColor3 = Theme.Stroke, BackgroundTransparency = STROKE_T,
-		BorderSizePixel = 0, Position = UDim2.new(0, 140, 0, 0), Size = UDim2.new(0, 1, 1, 0),
+			BorderSizePixel = 0, Position = UDim2.new(0, 176, 0, 0), Size = UDim2.new(0, 1, 1, 0),
 		ZIndex = 2, Parent = Body,
 	})
 
