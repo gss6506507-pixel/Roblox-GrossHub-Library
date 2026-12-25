@@ -79,20 +79,6 @@ local function addShadow(parent, blur, trans)
 	return ok and shadow or nil
 end
 
-local function addGlass(parent, tint, alpha)
-	local gradient = create("UIGradient", {
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, tint or Color3.fromRGB(110, 128, 158)),
-			ColorSequenceKeypoint.new(0.48, Color3.fromRGB(62, 76, 98)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(36, 44, 62)),
-		}),
-		Rotation = 125,
-		Parent = parent,
-	})
-	if alpha then parent.BackgroundTransparency = alpha end
-	return gradient
-end
-
 local function tween(obj, info, props)
 	local t = TweenService:Create(obj, info or TI, props)
 	t:Play()
@@ -979,7 +965,6 @@ function Library:CreateWindow(cfg)
 	})
 	corner(BG, 10)
 	stroke(BG, Theme.Stroke, 0.38, 1.2)
-	addGlass(BG, Color3.fromRGB(110, 128, 158), cfg.BackgroundTransparency or 0.06)
 	addShadow(BG, 20, 0.5)
 
 	-- Floating Toggle Button
@@ -1036,13 +1021,12 @@ function Library:CreateWindow(cfg)
 	local TopBar = create("Frame", {
 		Name = "TopBar",
 		BackgroundColor3 = Theme.Secondary,
-		BackgroundTransparency = 0.08,
+		BackgroundTransparency = 0.02,
 		Size = UDim2.new(1, 0, 0, 45),
 		BorderSizePixel = 0,
 		ZIndex = 5,
 		Parent = BG,
 	})
-	addGlass(TopBar, Color3.fromRGB(72, 88, 116), 0.08)
 	stroke(TopBar, Theme.Stroke, 0.68)
 	addShadow(TopBar, 10, 0.86)
 
@@ -1089,7 +1073,6 @@ function Library:CreateWindow(cfg)
 		Size = UDim2.fromOffset(145, 34), BorderSizePixel = 0, ZIndex = 6, Parent = TopBar,
 	})
 	corner(profile, 8); stroke(profile, Theme.Stroke, 0.78)
-	addGlass(profile, Color3.fromRGB(112, 128, 155), 0.42)
 	local localPlayer = Players.LocalPlayer
 	local userId = localPlayer and localPlayer.UserId or 0
 	local avatar = create("ImageLabel", {
@@ -1360,7 +1343,7 @@ function Library:CreateWindow(cfg)
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.53),
 		Size = UDim2.fromOffset(330, 285), Visible = false, ZIndex = 30, Parent = BG,
 	})
-	corner(SettingsModal, 10); addGlass(SettingsModal, Color3.fromRGB(80, 96, 124), 0.08); stroke(SettingsModal, Theme.Stroke, 0.35, 1.2); addShadow(SettingsModal, 18, 0.35)
+	corner(SettingsModal, 10); stroke(SettingsModal, Theme.Stroke, 0.35, 1.2); addShadow(SettingsModal, 18, 0.35)
 	create("TextLabel", { Name = "SettingsTitle", BackgroundTransparency = 1, Text = "Settings", FontFace = FONT_TITLE, TextColor3 = Theme.Text, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left, Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -52, 0, 24), ZIndex = 31, Parent = SettingsModal })
 	local SettingsClose = create("TextButton", { Text = "×", FontFace = FONT_TITLE, TextColor3 = Theme.SubText, TextSize = 22, BackgroundTransparency = 1, AutoButtonColor = false, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 7), Size = UDim2.fromOffset(26, 26), ZIndex = 31, Parent = SettingsModal })
 	SettingsClose.MouseEnter:Connect(function() tween(SettingsClose, TI, { TextColor3 = Color3.fromRGB(255, 90, 90) }) end)
