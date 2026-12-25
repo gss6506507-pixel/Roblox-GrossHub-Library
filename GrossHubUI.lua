@@ -1021,11 +1021,10 @@ function Library:CreateWindow(cfg)
 		Name = "Window",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
-		Size = UDim2.fromOffset(720, tonumber(cfg.MinHeight) or 260),
+		Size = UDim2.fromOffset(720, 490),
 		BackgroundColor3 = Theme.Background,
 		BackgroundTransparency = cfg.BackgroundTransparency or 0.06,
 		BorderSizePixel = 0,
-		ClipsDescendants = true,
 		Parent = ScreenGui,
 	})
 	corner(BG, 10)
@@ -1199,7 +1198,6 @@ function Library:CreateWindow(cfg)
 	local Body = create("Frame", {
 		Name = "Body", BackgroundTransparency = 1,
 		Position = UDim2.new(0, 0, 0, 45), Size = UDim2.new(1, 0, 1, -45),
-		ClipsDescendants = true,
 		Parent = BG,
 	})
 
@@ -1237,24 +1235,10 @@ function Library:CreateWindow(cfg)
 	end)
 
 	local minimized = false
-	local WINDOW_WIDTH = 720
-	local MIN_WINDOW_HEIGHT = math.max(220, tonumber(cfg.MinHeight) or 260)
-	local MAX_WINDOW_HEIGHT = math.max(MIN_WINDOW_HEIGHT, tonumber(cfg.MaxHeight) or 720)
-	local CONTENT_BOTTOM_PADDING = tonumber(cfg.ContentBottomPadding) or 18
-	Window._contentHeight = MIN_WINDOW_HEIGHT
-	local function resizeWindowToContent(content, extraHeight)
-		if not content or not content.Parent then return end
-		local desired = math.ceil(content.AbsoluteSize.Y + 45 + CONTENT_BOTTOM_PADDING + (extraHeight or 0))
-		local height = math.clamp(desired, MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT)
-		Window._contentHeight = height
-		if not minimized then
-			tween(BG, TI_S, { Size = UDim2.fromOffset(WINDOW_WIDTH, height) })
-		end
-	end
 	MinBtn.Activated:Connect(function()
 		minimized = not minimized
 		Body.Visible = not minimized
-		tween(BG, TI, { Size = UDim2.fromOffset(WINDOW_WIDTH, minimized and 45 or Window._contentHeight) })
+		tween(BG, TI, { Size = UDim2.fromOffset(720, minimized and 45 or 490) })
 	end)
 
 		function Window:CreateTab(tcfg)
@@ -1289,40 +1273,16 @@ function Library:CreateWindow(cfg)
 		stroke(subNav, Theme.Stroke, STROKE_T, 1)
 
 		-- Main content area (under subNav or full page)
-			local mainScroll = create("ScrollingFrame", {
-				Name = "MainScroll", BackgroundTransparency = 1,
-				Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, 0, 1, 0),
-				CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.None,
-				ScrollingDirection = Enum.ScrollingDirection.Y, ScrollingEnabled = true,
-				ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke,
-				ScrollBarImageTransparency = 0.5, ClipsDescendants = true, Parent = pageWrap,
-			})
-			local mainContent = create("Frame", {
-				Name = "MainContent", BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, 0, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0,
-				Parent = mainScroll,
-			}, {
-				create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-				create("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
-			})
-			local mainLayout = mainContent:FindFirstChildOfClass("UIListLayout")
-			local mainPadding = mainContent:FindFirstChildOfClass("UIPadding")
-			local function updateMainCanvas()
-				if not mainLayout or not mainLayout.Parent then return end
-				local paddingY = mainPadding and (mainPadding.PaddingTop.Offset + mainPadding.PaddingBottom.Offset) or 0
-				mainScroll.CanvasSize = UDim2.fromOffset(0, math.ceil(mainContent.AbsoluteSize.Y + paddingY + 2))
-				if Window._current == Tab then resizeWindowToContent(mainContent, subNav.Visible and 32 or 0) end
-			end
-			local mainLayoutConnection = mainLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateMainCanvas)
-			local mainContentConnection = mainContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateMainCanvas)
-			updateMainCanvas()
-			pageWrap.AncestryChanged:Connect(function(_, parent)
-				if not parent then
-					if mainLayoutConnection then mainLayoutConnection:Disconnect() end
-					if mainContentConnection then mainContentConnection:Disconnect() end
-				end
-			end)
+		local mainScroll = create("ScrollingFrame", {
+			Name = "MainScroll", BackgroundTransparency = 1,
+			Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, 0, 1, 0),
+			CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ScrollBarThickness = 3, ScrollBarImageColor3 = Theme.Stroke,
+			ScrollBarImageTransparency = 0.5, Parent = pageWrap,
+		}, {
+			create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+			create("UIPadding", { PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) }),
+		})
 
 		local btn = create("TextButton", {
 			Name = tabName .. "Btn", Text = "", AutoButtonColor = false,
@@ -1361,10 +1321,9 @@ function Library:CreateWindow(cfg)
 
 				tween(cur._name, TI, { TextColor3 = Theme.SubText })
 			end
-				Window._current = Tab
-				pageWrap.Visible = true
-				resizeWindowToContent(mainContent, subNav.Visible and 32 or 0)
-				tween(btn, TI, { BackgroundTransparency = 0.6 })
+			Window._current = Tab
+			pageWrap.Visible = true
+			tween(btn, TI, { BackgroundTransparency = 0.6 })
 						tween(ic, TI, tabImage and { ImageColor3 = Theme.Accent } or { TextColor3 = Theme.Accent })
 
 			tween(nameLbl, TI, { TextColor3 = Theme.Text })
@@ -1379,7 +1338,7 @@ function Library:CreateWindow(cfg)
 		if #Window.Tabs == 1 then select() end
 
 		-- Attach standard elements to the main tab page
-			attachElements(Tab, mainContent)
+		attachElements(Tab, mainScroll)
 
 		function Tab:CreateSubTab(stcfg)
 			stcfg = stcfg or {}
