@@ -79,6 +79,70 @@ local function addShadow(parent, blur, trans)
 	return ok and shadow or nil
 end
 
+local function addAnimatedGradientBorder(parent, cfg)
+	cfg = cfg or {}
+	local holder = create("Frame", {
+		Name = "AnimatedGradientBorder",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromScale(0, 0),
+		BorderSizePixel = 0,
+		ZIndex = cfg.ZIndex or 3,
+		Active = false,
+		Parent = parent,
+	})
+	corner(holder, cfg.CornerRadius or 10)
+
+	local colors = ColorSequence.new({
+		ColorSequenceKeypoint.new(0.00, Color3.fromRGB(92, 178, 255)),
+		ColorSequenceKeypoint.new(0.24, Color3.fromRGB(134, 112, 255)),
+		ColorSequenceKeypoint.new(0.50, Color3.fromRGB(255, 124, 210)),
+		ColorSequenceKeypoint.new(0.76, Color3.fromRGB(111, 235, 224)),
+		ColorSequenceKeypoint.new(1.00, Color3.fromRGB(92, 178, 255)),
+	})
+	local layers = {}
+	local function addLayer(name, thickness, transparency)
+		local outline = create("UIStroke", {
+			Name = name,
+			Color = Color3.new(1, 1, 1),
+			Thickness = thickness,
+			Transparency = transparency,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+			Parent = holder,
+		})
+		local gradient = create("UIGradient", {
+			Color = colors,
+			Rotation = 0,
+			Parent = outline,
+		})
+		table.insert(layers, gradient)
+	end
+
+	-- Falloff: o brilho mais forte fica no contorno e desaparece para fora.
+	addLayer("OuterBloomFar", 11, 0.93)
+	addLayer("OuterBloom", 7, 0.80)
+	addLayer("SoftGlow", 4, 0.52)
+	addLayer("GradientCore", 2, 0.05)
+
+	local speed = tonumber(cfg.Speed) or 34
+	local elapsed = 0
+	local connection
+	connection = RunService.RenderStepped:Connect(function(delta)
+		if not holder.Parent then
+			if connection then connection:Disconnect() end
+			return
+		end
+		elapsed = (elapsed + delta * speed) % 360
+		for _, gradient in ipairs(layers) do
+			gradient.Rotation = elapsed
+		end
+	end)
+	parent.AncestryChanged:Connect(function(_, newParent)
+		if not newParent and connection then connection:Disconnect() end
+	end)
+	return holder
+end
+
 local function tween(obj, info, props)
 	local t = TweenService:Create(obj, info or TI, props)
 	t:Play()
@@ -966,6 +1030,9 @@ function Library:CreateWindow(cfg)
 	corner(BG, 10)
 	stroke(BG, Theme.Stroke, 0.38, 1.2)
 	addShadow(BG, 20, 0.5)
+	if cfg.AnimatedBorderGlow ~= false then
+		addAnimatedGradientBorder(BG, { CornerRadius = 10, Speed = cfg.BorderGlowSpeed or 34, ZIndex = 3 })
+	end
 
 	-- Floating Toggle Button
 	local ToggleBtn = create("TextButton", {
