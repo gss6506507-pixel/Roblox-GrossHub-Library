@@ -1021,7 +1021,7 @@ function Library:CreateWindow(cfg)
 		Name = "Window",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
-		Size = UDim2.fromOffset(720, 490),
+		Size = UDim2.fromOffset(720, tonumber(cfg.MinHeight) or 260),
 		BackgroundColor3 = Theme.Background,
 		BackgroundTransparency = cfg.BackgroundTransparency or 0.06,
 		BorderSizePixel = 0,
@@ -1235,10 +1235,23 @@ function Library:CreateWindow(cfg)
 	end)
 
 	local minimized = false
+	local WINDOW_WIDTH = 720
+	local MIN_WINDOW_HEIGHT = math.max(220, tonumber(cfg.MinHeight) or 260)
+	local MAX_WINDOW_HEIGHT = math.max(MIN_WINDOW_HEIGHT, tonumber(cfg.MaxHeight) or 720)
+	Window._contentHeight = MIN_WINDOW_HEIGHT
+	local function resizeWindowToContent(content, extraHeight)
+		if not content or not content.Parent then return end
+		local desired = math.ceil(content.AbsoluteSize.Y + 45 + (extraHeight or 0))
+		local height = math.clamp(desired, MIN_WINDOW_HEIGHT, MAX_WINDOW_HEIGHT)
+		Window._contentHeight = height
+		if not minimized then
+			tween(BG, TI_S, { Size = UDim2.fromOffset(WINDOW_WIDTH, height) })
+		end
+	end
 	MinBtn.Activated:Connect(function()
 		minimized = not minimized
 		Body.Visible = not minimized
-		tween(BG, TI, { Size = UDim2.fromOffset(720, minimized and 45 or 490) })
+		tween(BG, TI, { Size = UDim2.fromOffset(WINDOW_WIDTH, minimized and 45 or Window._contentHeight) })
 	end)
 
 		function Window:CreateTab(tcfg)
@@ -1296,6 +1309,7 @@ function Library:CreateWindow(cfg)
 				if not mainLayout or not mainLayout.Parent then return end
 				local paddingY = mainPadding and (mainPadding.PaddingTop.Offset + mainPadding.PaddingBottom.Offset) or 0
 				mainScroll.CanvasSize = UDim2.fromOffset(0, math.ceil(mainContent.AbsoluteSize.Y + paddingY + 2))
+				if Window._current == Tab then resizeWindowToContent(mainContent, subNav.Visible and 32 or 0) end
 			end
 			local mainLayoutConnection = mainLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateMainCanvas)
 			local mainContentConnection = mainContent:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateMainCanvas)
@@ -1344,9 +1358,10 @@ function Library:CreateWindow(cfg)
 
 				tween(cur._name, TI, { TextColor3 = Theme.SubText })
 			end
-			Window._current = Tab
-			pageWrap.Visible = true
-			tween(btn, TI, { BackgroundTransparency = 0.6 })
+				Window._current = Tab
+				pageWrap.Visible = true
+				resizeWindowToContent(mainContent, subNav.Visible and 32 or 0)
+				tween(btn, TI, { BackgroundTransparency = 0.6 })
 						tween(ic, TI, tabImage and { ImageColor3 = Theme.Accent } or { TextColor3 = Theme.Accent })
 
 			tween(nameLbl, TI, { TextColor3 = Theme.Text })
