@@ -1021,7 +1021,7 @@ function Library:CreateWindow(cfg)
 		Name = "Window",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
-		Size = UDim2.fromOffset(720, 490),
+		Size = UDim2.fromOffset(605, 379),
 		BackgroundColor3 = Theme.Background,
 		BackgroundTransparency = cfg.BackgroundTransparency or 0.06,
 		BorderSizePixel = 0,
@@ -1238,7 +1238,7 @@ function Library:CreateWindow(cfg)
 	MinBtn.Activated:Connect(function()
 		minimized = not minimized
 		Body.Visible = not minimized
-		tween(BG, TI, { Size = UDim2.fromOffset(720, minimized and 45 or 490) })
+		tween(BG, TI, { Size = UDim2.fromOffset(605, minimized and 45 or 379) })
 	end)
 
 		function Window:CreateTab(tcfg)
